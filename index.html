@@ -1,0 +1,924 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#14120F">
+<title>LOCK-IN // 30</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+
+<!-- ============================================================
+     FIREBASE SDKS — do not remove. See README.md for setup.
+============================================================ -->
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-storage-compat.js"></script>
+
+<style>
+/* =============================================================
+   DESIGN TOKENS
+   Theme: field dossier / training-log ledger. Warm dark charcoal,
+   brass ink-stamp accent, condensed stencil display type, mono
+   for data & logs.
+============================================================= */
+:root{
+  --bg: #15130f;
+  --bg-grain: #1a1712;
+  --panel: #1e1b16;
+  --panel-alt: #262119;
+  --border: #3a332a;
+  --border-soft: #2a251f;
+  --brass: #c9a227;
+  --brass-dim: #8f7420;
+  --brass-glow: rgba(201,162,39,0.14);
+  --rust: #b8503a;
+  --sage: #6b8f5e;
+  --cream: #ece5d6;
+  --muted: #948a76;
+  --muted-dim: #6b6355;
+
+  --font-display: 'Oswald', sans-serif;
+  --font-body: 'Inter', sans-serif;
+  --font-mono: 'IBM Plex Mono', monospace;
+
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{
+  background:
+    radial-gradient(ellipse at top, rgba(201,162,39,0.05), transparent 60%),
+    var(--bg);
+  color:var(--cream);
+  font-family:var(--font-body);
+  min-height:100vh;
+  padding-top:var(--safe-top);
+  padding-bottom:calc(64px + var(--safe-bottom));
+  -webkit-tap-highlight-color:transparent;
+}
+::selection{background:var(--brass); color:#15130f;}
+
+h1,h2,h3{font-family:var(--font-display); text-transform:uppercase; letter-spacing:0.04em; margin:0;}
+.label{font-family:var(--font-mono); font-size:11px; letter-spacing:0.12em; text-transform:uppercase; color:var(--muted);}
+.mono{font-family:var(--font-mono);}
+
+/* ---------- header ---------- */
+header.top{
+  padding:18px 16px 14px;
+  border-bottom:1px solid var(--border-soft);
+  display:flex; align-items:center; justify-content:space-between;
+  position:sticky; top:0; z-index:20;
+  background:linear-gradient(var(--bg) 88%, transparent);
+  backdrop-filter:blur(6px);
+}
+.brand{display:flex; flex-direction:column; gap:2px;}
+.brand .mark{font-family:var(--font-display); font-weight:700; font-size:20px; letter-spacing:0.06em; color:var(--cream);}
+.brand .mark span{color:var(--brass);}
+.brand .sub{font-family:var(--font-mono); font-size:10px; letter-spacing:0.16em; color:var(--muted-dim); text-transform:uppercase;}
+.player-switch{
+  font-family:var(--font-mono); font-size:11px; letter-spacing:0.08em;
+  color:var(--brass); border:1px solid var(--border); background:var(--panel);
+  padding:8px 12px; border-radius:3px; text-transform:uppercase; cursor:pointer;
+}
+.player-switch:active{background:var(--panel-alt);}
+
+/* ---------- stamp / hero ---------- */
+.stamp-wrap{padding:22px 16px 6px; display:flex; justify-content:center;}
+.stamp{
+  border:2px solid var(--brass-dim);
+  outline:1px solid var(--brass-dim);
+  outline-offset:4px;
+  padding:16px 26px;
+  transform:rotate(-2deg);
+  text-align:center;
+  position:relative;
+  background:var(--brass-glow);
+  border-radius:2px;
+}
+.stamp .day-label{font-family:var(--font-mono); font-size:10px; letter-spacing:0.22em; color:var(--brass); text-transform:uppercase;}
+.stamp .day-num{font-family:var(--font-display); font-size:44px; font-weight:700; color:var(--cream); line-height:1.05; letter-spacing:0.02em;}
+.stamp .day-of{font-family:var(--font-mono); font-size:12px; color:var(--muted); letter-spacing:0.1em;}
+.stamp .status-line{margin-top:4px; font-family:var(--font-mono); font-size:10px; letter-spacing:0.14em; color:var(--brass-dim); text-transform:uppercase;}
+
+/* ---------- tabs ---------- */
+nav.tabs{
+  position:fixed; bottom:0; left:0; right:0; z-index:30;
+  display:flex; background:var(--panel); border-top:1px solid var(--border);
+  padding-bottom:var(--safe-bottom);
+}
+nav.tabs button{
+  flex:1; background:none; border:none; color:var(--muted);
+  font-family:var(--font-mono); font-size:10px; letter-spacing:0.08em; text-transform:uppercase;
+  padding:12px 4px 10px; display:flex; flex-direction:column; align-items:center; gap:4px;
+}
+nav.tabs button .ic{font-size:18px; line-height:1;}
+nav.tabs button.active{color:var(--brass);}
+nav.tabs button.active .ic{filter:drop-shadow(0 0 6px var(--brass-glow));}
+
+main{max-width:640px; margin:0 auto; padding:8px 16px 24px;}
+.view{display:none;}
+.view.active{display:block;}
+
+/* ---------- cards ---------- */
+.card{
+  background:var(--panel); border:1px solid var(--border); border-radius:6px;
+  padding:16px; margin-bottom:14px;
+}
+.card + .card{margin-top:0;}
+.card h2{font-size:15px; color:var(--cream); margin-bottom:2px;}
+.card .hint{font-size:12px; color:var(--muted); margin-bottom:12px; font-family:var(--font-body);}
+.divider{height:1px; background:var(--border-soft); margin:14px 0;}
+
+/* ---------- form controls ---------- */
+.check-row{display:flex; align-items:flex-start; gap:12px; padding:10px 0; border-bottom:1px solid var(--border-soft);}
+.check-row:last-child{border-bottom:none;}
+.checkbox{
+  width:26px; height:26px; min-width:26px; border:2px solid var(--border); border-radius:4px;
+  display:flex; align-items:center; justify-content:center; cursor:pointer; margin-top:2px;
+  background:var(--panel-alt); transition:all .15s ease;
+}
+.checkbox.checked{background:var(--sage); border-color:var(--sage);}
+.checkbox.checked.rust{background:var(--rust); border-color:var(--rust);}
+.checkbox.checked.brass{background:var(--brass); border-color:var(--brass);}
+.checkbox svg{width:16px; height:16px; opacity:0; transition:opacity .1s;}
+.checkbox.checked svg{opacity:1;}
+.check-body{flex:1;}
+.check-title{font-weight:600; font-size:14.5px;}
+.check-points{font-family:var(--font-mono); font-size:11px; color:var(--brass); margin-left:6px;}
+.check-desc{font-size:12.5px; color:var(--muted); margin-top:2px;}
+
+input[type=text], textarea, input[type=number], input[type=date]{
+  width:100%; background:var(--panel-alt); border:1px solid var(--border); color:var(--cream);
+  font-family:var(--font-body); font-size:14.5px; padding:10px 12px; border-radius:4px; margin-top:8px;
+}
+textarea{resize:vertical; min-height:56px;}
+input:focus, textarea:focus{outline:2px solid var(--brass-dim); outline-offset:1px;}
+label.field-label{font-family:var(--font-mono); font-size:10.5px; color:var(--muted); text-transform:uppercase; letter-spacing:0.08em; display:block; margin-top:10px;}
+
+.btn{
+  font-family:var(--font-mono); text-transform:uppercase; letter-spacing:0.08em; font-size:12.5px;
+  background:var(--brass); color:#1a1712; border:none; padding:13px 18px; border-radius:4px;
+  font-weight:600; width:100%; cursor:pointer; margin-top:14px;
+}
+.btn:active{background:var(--brass-dim);}
+.btn.secondary{background:var(--panel-alt); color:var(--cream); border:1px solid var(--border);}
+.btn.small{width:auto; padding:9px 14px; font-size:11px; margin-top:0;}
+.btn:disabled{opacity:0.4;}
+
+.photo-slot{
+  border:1.5px dashed var(--border); border-radius:6px; padding:14px; text-align:center;
+  margin-top:10px; cursor:pointer; background:var(--panel-alt);
+}
+.photo-slot.has-photo{border-style:solid; border-color:var(--sage); padding:6px;}
+.photo-slot img{width:100%; max-height:220px; object-fit:cover; border-radius:4px; display:block;}
+.photo-slot .ph-text{font-family:var(--font-mono); font-size:11.5px; color:var(--muted); text-transform:uppercase; letter-spacing:0.06em;}
+.photo-slot input{display:none;}
+
+.banner{
+  font-family:var(--font-mono); font-size:11.5px; padding:10px 12px; border-radius:4px;
+  border:1px solid var(--border); background:var(--panel-alt); color:var(--muted); margin-bottom:14px;
+}
+.banner.warn{border-color:var(--rust); color:#e0a08f;}
+.banner.ok{border-color:var(--sage); color:#b9d1ae;}
+
+/* day nav */
+.day-nav{display:flex; align-items:center; justify-content:space-between; margin-bottom:14px;}
+.day-nav .arrow{background:var(--panel); border:1px solid var(--border); color:var(--brass); width:38px; height:38px; border-radius:4px; font-size:16px;}
+.day-nav .center{text-align:center;}
+.day-nav .center .d{font-family:var(--font-display); font-size:16px;}
+.day-nav .center .n{font-family:var(--font-mono); font-size:10px; color:var(--muted); letter-spacing:0.1em;}
+
+/* ---------- leaderboard ---------- */
+.lb-card{
+  display:flex; align-items:center; gap:14px; padding:16px; border-radius:6px;
+  background:var(--panel); border:1px solid var(--border); margin-bottom:10px; position:relative; overflow:hidden;
+}
+.lb-card.leader{border-color:var(--brass-dim); background:linear-gradient(135deg, var(--brass-glow), var(--panel) 60%);}
+.lb-rank{font-family:var(--font-display); font-size:26px; color:var(--muted); width:30px;}
+.lb-card.leader .lb-rank{color:var(--brass);}
+.lb-info{flex:1;}
+.lb-name{font-family:var(--font-display); font-size:17px; letter-spacing:0.03em;}
+.lb-stats{font-family:var(--font-mono); font-size:10.5px; color:var(--muted); margin-top:2px; letter-spacing:0.04em;}
+.lb-pts{font-family:var(--font-mono); font-size:22px; font-weight:600; color:var(--brass);}
+.lb-pts small{font-size:10px; color:var(--muted); display:block; text-align:center; font-weight:400;}
+
+.stat-grid{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:12px;}
+.stat-box{background:var(--panel-alt); border:1px solid var(--border-soft); border-radius:5px; padding:10px 12px;}
+.stat-box .v{font-family:var(--font-mono); font-size:19px; color:var(--brass);}
+.stat-box .k{font-family:var(--font-mono); font-size:9.5px; color:var(--muted); text-transform:uppercase; letter-spacing:0.08em;}
+
+/* points ledger */
+.points-legend{display:flex; flex-direction:column; gap:6px; font-family:var(--font-mono); font-size:11.5px; color:var(--muted);}
+.points-legend .row{display:flex; justify-content:space-between; border-bottom:1px dotted var(--border-soft); padding-bottom:6px;}
+.points-legend .row span:last-child{color:var(--brass);}
+
+/* weigh-ins */
+.weigh-table{width:100%; border-collapse:collapse; font-family:var(--font-mono); font-size:12px; margin-top:10px;}
+.weigh-table th{text-align:left; color:var(--muted); font-weight:500; font-size:10px; text-transform:uppercase; letter-spacing:0.06em; padding:6px 4px; border-bottom:1px solid var(--border);}
+.weigh-table td{padding:8px 4px; border-bottom:1px solid var(--border-soft);}
+.diff-neg{color:var(--sage);}
+.diff-pos{color:var(--rust);}
+
+/* photos gallery */
+.gallery{display:grid; grid-template-columns:1fr 1fr; gap:8px;}
+.gallery .g-item{position:relative; border-radius:6px; overflow:hidden; border:1px solid var(--border); aspect-ratio:1/1;}
+.gallery .g-item img{width:100%; height:100%; object-fit:cover; display:block;}
+.gallery .g-item .g-tag{position:absolute; bottom:0; left:0; right:0; background:linear-gradient(transparent, rgba(0,0,0,0.75)); padding:14px 8px 6px; font-family:var(--font-mono); font-size:9.5px; letter-spacing:0.06em; text-transform:uppercase;}
+.empty-state{text-align:center; padding:30px 10px; color:var(--muted); font-family:var(--font-mono); font-size:12px;}
+
+.filter-row{display:flex; gap:8px; margin-bottom:12px;}
+.chip{flex:1; text-align:center; padding:8px; border:1px solid var(--border); border-radius:4px; font-family:var(--font-mono); font-size:11px; text-transform:uppercase; letter-spacing:0.06em; color:var(--muted); background:var(--panel-alt);}
+.chip.active{border-color:var(--brass); color:var(--brass); background:var(--brass-glow);}
+
+/* onboarding overlay */
+.overlay{position:fixed; inset:0; background:var(--bg); z-index:100; display:flex; align-items:center; justify-content:center; flex-direction:column; padding:24px; text-align:center;}
+.overlay .mark{font-family:var(--font-display); font-size:28px; letter-spacing:0.05em; margin-bottom:4px;}
+.overlay .mark span{color:var(--brass);}
+.overlay .tag{font-family:var(--font-mono); font-size:11px; color:var(--muted); letter-spacing:0.14em; text-transform:uppercase; margin-bottom:30px;}
+.overlay .pick{display:flex; gap:14px; width:100%; max-width:320px;}
+.overlay .pick button{
+  flex:1; padding:22px 10px; background:var(--panel); border:1.5px solid var(--border); border-radius:6px;
+  color:var(--cream); font-family:var(--font-display); font-size:17px; letter-spacing:0.03em;
+}
+.overlay .pick button:active{border-color:var(--brass); background:var(--brass-glow);}
+
+.spinner-line{font-family:var(--font-mono); font-size:11px; color:var(--muted-dim); text-align:center; padding:20px;}
+</style>
+</head>
+<body>
+
+<div id="onboard" class="overlay" style="display:none;">
+  <div class="mark">LOCK<span>-</span>IN <span>// 30</span></div>
+  <div class="tag">Who's checking in?</div>
+  <div class="pick">
+    <button data-player="Ben">BEN</button>
+    <button data-player="Jace">JACE</button>
+  </div>
+</div>
+
+<header class="top">
+  <div class="brand">
+    <div class="mark">LOCK<span>-</span>IN <span style="color:var(--muted)">// 30</span></div>
+    <div class="sub">Aug 9 — Sep 7</div>
+  </div>
+  <button class="player-switch" id="playerSwitchBtn">— </button>
+</header>
+
+<div class="stamp-wrap">
+  <div class="stamp">
+    <div class="day-label">Status</div>
+    <div class="day-num" id="dayNum">--</div>
+    <div class="day-of" id="dayOf">of 30 days</div>
+    <div class="status-line" id="statusLine">loading</div>
+  </div>
+</div>
+
+<main>
+
+  <!-- ============ TODAY ============ -->
+  <section id="view-today" class="view active">
+    <div class="day-nav">
+      <button class="arrow" id="prevDay">‹</button>
+      <div class="center">
+        <div class="d" id="todayDateLabel">—</div>
+        <div class="n" id="todayDayLabel">DAY —</div>
+      </div>
+      <button class="arrow" id="nextDay">›</button>
+    </div>
+
+    <div id="lockedBanner" class="banner warn" style="display:none;"></div>
+
+    <div class="card">
+      <h2>Daily Log</h2>
+      <div class="hint">Check off what you did. Reset every day — history is saved to the leaderboard.</div>
+
+      <div class="check-row">
+        <div class="checkbox" id="chk-workout"><svg viewBox="0 0 24 24" fill="none"><path d="M4 12l5 5L20 6" stroke="#15130f" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <div class="check-body">
+          <div class="check-title">Worked out <span class="check-points">+10</span></div>
+          <input type="text" id="workoutDesc" placeholder="What'd you do? e.g. Push day + 20 min run">
+        </div>
+      </div>
+
+      <div class="check-row">
+        <div class="checkbox" id="chk-clean"><svg viewBox="0 0 24 24" fill="none"><path d="M4 12l5 5L20 6" stroke="#15130f" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <div class="check-body">
+          <div class="check-title">Ate clean <span class="check-points">+10</span></div>
+          <div id="cheatWrap" style="display:none;">
+            <input type="text" id="cheatDesc" placeholder="What'd you cheat with?">
+          </div>
+        </div>
+      </div>
+
+      <div class="check-row">
+        <div class="checkbox" id="chk-steps"><svg viewBox="0 0 24 24" fill="none"><path d="M4 12l5 5L20 6" stroke="#15130f" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <div class="check-body">
+          <div class="check-title">10K+ steps <span class="check-points">+5 bonus</span></div>
+          <div class="check-desc">Requires proof photo (screenshot of step count)</div>
+          <div class="photo-slot" id="stepsPhotoSlot">
+            <span class="ph-text">Tap to upload proof</span>
+            <input type="file" accept="image/*" id="stepsPhotoInput">
+          </div>
+        </div>
+      </div>
+
+      <button class="btn" id="saveLogBtn">Save today's log</button>
+    </div>
+
+    <div class="card" id="pointsBreakdownCard" style="display:none;">
+      <h2>Today's points</h2>
+      <div class="points-legend" id="todayBreakdown"></div>
+    </div>
+  </section>
+
+  <!-- ============ LEADERBOARD ============ -->
+  <section id="view-leaderboard" class="view">
+    <div class="card" style="padding-bottom:6px;">
+      <h2 style="margin-bottom:12px;">Leaderboard</h2>
+      <div id="lbList"></div>
+    </div>
+
+    <div class="card">
+      <h2>Points system</h2>
+      <div class="hint">Same rules for everyone, every day.</div>
+      <div class="points-legend">
+        <div class="row"><span>Workout completed</span><span>+10</span></div>
+        <div class="row"><span>Ate clean (no cheat)</span><span>+10</span></div>
+        <div class="row"><span>10K+ steps (w/ photo proof)</span><span>+5</span></div>
+        <div class="row"><span>Weekly weight lost</span><span>+3 / lb</span></div>
+        <div class="row"><span>Lost 2+ lbs in a week</span><span>+10 bonus</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ WEIGH-INS ============ -->
+  <section id="view-weighins" class="view">
+    <div class="card">
+      <h2>Start weight</h2>
+      <div class="hint">Set once at the beginning of the challenge.</div>
+      <div class="stat-grid" id="startWeightGrid"></div>
+      <label class="field-label">Your start weight (lbs)</label>
+      <input type="number" step="0.1" id="myStartWeight" placeholder="e.g. 195.0">
+      <button class="btn secondary" id="saveStartWeightBtn">Save start weight</button>
+    </div>
+
+    <div class="card">
+      <h2>Weekly weigh-in</h2>
+      <div class="hint">Log your weight once a week. Points are based on the change from last time.</div>
+      <label class="field-label">Date</label>
+      <input type="date" id="weighDate">
+      <label class="field-label">Weight (lbs)</label>
+      <input type="number" step="0.1" id="weighValue" placeholder="e.g. 191.4">
+      <button class="btn" id="saveWeighBtn">Log weigh-in</button>
+    </div>
+
+    <div class="card">
+      <h2>History</h2>
+      <div id="weighHistory"></div>
+    </div>
+  </section>
+
+  <!-- ============ PHOTOS ============ -->
+  <section id="view-photos" class="view">
+    <div class="card">
+      <h2>Check-in photo</h2>
+      <div class="hint">Optional. Just for fun — not required for points.</div>
+      <div class="photo-slot" id="checkinPhotoSlot">
+        <span class="ph-text">Tap to upload a check-in pic</span>
+        <input type="file" accept="image/*" id="checkinPhotoInput">
+      </div>
+    </div>
+
+    <div class="filter-row">
+      <div class="chip active" data-filter="All">All</div>
+      <div class="chip" data-filter="Ben">Ben</div>
+      <div class="chip" data-filter="Jace">Jace</div>
+    </div>
+    <div class="gallery" id="gallery"></div>
+    <div class="empty-state" id="galleryEmpty">No photos yet.</div>
+  </section>
+
+</main>
+
+<nav class="tabs">
+  <button class="tab-btn active" data-view="today"><span class="ic">✓</span>Today</button>
+  <button class="tab-btn" data-view="leaderboard"><span class="ic">🏆</span>Board</button>
+  <button class="tab-btn" data-view="weighins"><span class="ic">⚖</span>Weigh-In</button>
+  <button class="tab-btn" data-view="photos"><span class="ic">📷</span>Photos</button>
+</nav>
+
+<script>
+/* =============================================================
+   CONFIG — edit these to change the rules of the challenge
+============================================================= */
+const CHALLENGE_START = new Date(2026, 7, 9); // Aug 9, 2026 (month is 0-indexed: 7 = August)
+const CHALLENGE_DAYS = 30;
+const PLAYERS = ['Ben', 'Jace'];
+
+const POINTS = {
+  workout: 10,
+  cleanEating: 10,
+  stepsBonus: 5,
+  weightLossPerLb: 3,   // points per pound lost, per weigh-in
+  bigLossBonusLbs: 2,   // lose this many lbs in a week...
+  bigLossBonus: 10      // ...get this many bonus points
+};
+
+/* =============================================================
+   FIREBASE — paste your project config here. See README.md.
+============================================================= */
+const firebaseConfig = {
+  apiKey: "PASTE_ME",
+  authDomain: "PASTE_ME.firebaseapp.com",
+  projectId: "PASTE_ME",
+  storageBucket: "PASTE_ME.appspot.com",
+  messagingSenderId: "PASTE_ME",
+  appId: "PASTE_ME"
+};
+
+let db, storage, firebaseReady = false;
+try {
+  if (firebaseConfig.apiKey !== "PASTE_ME") {
+    firebase.initializeApp(firebaseConfig);
+    db = firebase.firestore();
+    storage = firebase.storage();
+    firebaseReady = true;
+  }
+} catch (e) { console.error(e); }
+
+/* =============================================================
+   STATE / HELPERS
+============================================================= */
+let currentPlayer = localStorage.getItem('lockin_player') || null;
+let viewingDate = new Date(); // for the day-nav on Today tab
+let pendingStepsPhoto = null, pendingCheckinPhoto = null;
+
+function ymd(d){
+  const y = d.getFullYear(), m = String(d.getMonth()+1).padStart(2,'0'), day = String(d.getDate()).padStart(2,'0');
+  return `${y}-${m}-${day}`;
+}
+function dayNumberFor(d){
+  const start = new Date(CHALLENGE_START.getFullYear(), CHALLENGE_START.getMonth(), CHALLENGE_START.getDate());
+  const cur = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+  return Math.floor((cur - start) / 86400000) + 1;
+}
+function clampDateWithinChallenge(d){
+  const start = new Date(CHALLENGE_START);
+  const end = new Date(CHALLENGE_START); end.setDate(end.getDate() + CHALLENGE_DAYS - 1);
+  if (d < start) return start;
+  if (d > end) return end;
+  return d;
+}
+function fmtDateLabel(d){
+  return d.toLocaleDateString('en-US', { weekday:'short', month:'short', day:'numeric' });
+}
+function otherPlayer(p){ return PLAYERS.find(x => x !== p); }
+
+function resizeImage(file, maxW = 1100, quality = 0.72){
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    const reader = new FileReader();
+    reader.onload = e => { img.onload = () => {
+      let w = img.width, h = img.height;
+      if (w > maxW){ h = Math.round(h * (maxW / w)); w = maxW; }
+      const canvas = document.createElement('canvas');
+      canvas.width = w; canvas.height = h;
+      canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+      canvas.toBlob(blob => resolve(blob), 'image/jpeg', quality);
+    };
+    img.onerror = reject;
+    img.src = e.target.result; };
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+}
+
+async function uploadPhoto(blob, path){
+  const ref = storage.ref().child(path);
+  await ref.put(blob, { contentType: 'image/jpeg' });
+  return await ref.getDownloadURL();
+}
+
+/* =============================================================
+   ONBOARDING — pick Ben or Jace on this device
+============================================================= */
+function initOnboarding(){
+  if (!currentPlayer){
+    document.getElementById('onboard').style.display = 'flex';
+  } else {
+    document.getElementById('playerSwitchBtn').textContent = currentPlayer.toUpperCase();
+  }
+}
+document.querySelectorAll('#onboard .pick button').forEach(btn => {
+  btn.addEventListener('click', () => {
+    currentPlayer = btn.dataset.player;
+    localStorage.setItem('lockin_player', currentPlayer);
+    document.getElementById('onboard').style.display = 'none';
+    document.getElementById('playerSwitchBtn').textContent = currentPlayer.toUpperCase();
+    boot();
+  });
+});
+document.getElementById('playerSwitchBtn').addEventListener('click', () => {
+  document.getElementById('onboard').style.display = 'flex';
+});
+
+/* =============================================================
+   TABS
+============================================================= */
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('view-' + btn.dataset.view).classList.add('active');
+  });
+});
+
+/* =============================================================
+   STAMP / HEADER STATUS
+============================================================= */
+function renderStamp(){
+  const today = new Date();
+  const start = new Date(CHALLENGE_START);
+  const end = new Date(CHALLENGE_START); end.setDate(end.getDate() + CHALLENGE_DAYS - 1);
+  const dNum = dayNumberFor(today);
+  const dayNumEl = document.getElementById('dayNum');
+  const statusEl = document.getElementById('statusLine');
+  if (today < start){
+    const daysTo = Math.ceil((start - today) / 86400000);
+    dayNumEl.textContent = daysTo;
+    document.getElementById('dayOf').textContent = 'days until lock-in';
+    statusEl.textContent = 'not started';
+  } else if (today > end){
+    dayNumEl.textContent = '30';
+    document.getElementById('dayOf').textContent = 'of 30 — complete';
+    statusEl.textContent = 'challenge finished';
+  } else {
+    dayNumEl.textContent = dNum;
+    document.getElementById('dayOf').textContent = 'of 30 days';
+    statusEl.textContent = 'in progress';
+  }
+}
+
+/* =============================================================
+   TODAY TAB
+============================================================= */
+let todayLogCache = { workoutDone:false, workoutDesc:'', ateClean:true, cheatDesc:'', stepsBonus:false, stepsPhotoUrl:null };
+
+function setCheckbox(el, on, colorClass){
+  el.classList.toggle('checked', on);
+  el.classList.remove('rust','brass');
+  if (on && colorClass) el.classList.add(colorClass);
+}
+
+function renderDayNav(){
+  viewingDate = clampDateWithinChallenge(viewingDate);
+  document.getElementById('todayDateLabel').textContent = fmtDateLabel(viewingDate);
+  document.getElementById('todayDayLabel').textContent = 'DAY ' + dayNumberFor(viewingDate);
+
+  const now = new Date();
+  const isFuture = ymd(viewingDate) > ymd(now);
+  const banner = document.getElementById('lockedBanner');
+  const saveBtn = document.getElementById('saveLogBtn');
+  if (isFuture){
+    banner.style.display = 'block';
+    banner.textContent = "That's a future day — come back when it arrives.";
+    saveBtn.disabled = true;
+  } else {
+    banner.style.display = 'none';
+    saveBtn.disabled = false;
+  }
+  loadDayLog();
+}
+document.getElementById('prevDay').addEventListener('click', () => {
+  viewingDate.setDate(viewingDate.getDate() - 1); renderDayNav();
+});
+document.getElementById('nextDay').addEventListener('click', () => {
+  viewingDate.setDate(viewingDate.getDate() + 1); renderDayNav();
+});
+
+document.getElementById('chk-workout').addEventListener('click', function(){
+  todayLogCache.workoutDone = !todayLogCache.workoutDone;
+  setCheckbox(this, todayLogCache.workoutDone, 'sage');
+});
+document.getElementById('chk-clean').addEventListener('click', function(){
+  todayLogCache.ateClean = !todayLogCache.ateClean;
+  setCheckbox(this, todayLogCache.ateClean, 'sage');
+  document.getElementById('cheatWrap').style.display = todayLogCache.ateClean ? 'none' : 'block';
+});
+document.getElementById('chk-steps').addEventListener('click', function(){
+  if (!todayLogCache.stepsBonus && !pendingStepsPhoto && !todayLogCache.stepsPhotoUrl){
+    alert('Upload a proof photo first to check this box.');
+    return;
+  }
+  todayLogCache.stepsBonus = !todayLogCache.stepsBonus;
+  setCheckbox(this, todayLogCache.stepsBonus, 'brass');
+});
+
+document.getElementById('stepsPhotoSlot').addEventListener('click', () => document.getElementById('stepsPhotoInput').click());
+document.getElementById('stepsPhotoInput').addEventListener('change', stepsPhotoHandler);
+
+document.getElementById('checkinPhotoSlot').addEventListener('click', () => document.getElementById('checkinPhotoInput').click());
+document.getElementById('checkinPhotoInput').addEventListener('change', checkinPhotoHandler);
+async function checkinPhotoHandler(e){
+  const file = e.target.files[0]; if (!file) return;
+  pendingCheckinPhoto = await resizeImage(file);
+  const url = URL.createObjectURL(pendingCheckinPhoto);
+  const slot = document.getElementById('checkinPhotoSlot');
+  slot.innerHTML = `<img src="${url}">`;
+  slot.classList.add('has-photo');
+  await saveCheckinPhoto();
+}
+
+function logDocId(player, date){ return `${player}_${ymd(date)}`; }
+
+async function loadDayLog(){
+  // reset UI
+  todayLogCache = { workoutDone:false, workoutDesc:'', ateClean:true, cheatDesc:'', stepsBonus:false, stepsPhotoUrl:null };
+  pendingStepsPhoto = null;
+  document.getElementById('workoutDesc').value = '';
+  document.getElementById('cheatDesc').value = '';
+  document.getElementById('cheatWrap').style.display = 'none';
+  setCheckbox(document.getElementById('chk-workout'), false);
+  setCheckbox(document.getElementById('chk-clean'), true);
+  setCheckbox(document.getElementById('chk-steps'), false);
+  const slot = document.getElementById('stepsPhotoSlot');
+  slot.classList.remove('has-photo');
+  slot.innerHTML = `<span class="ph-text">Tap to upload proof</span><input type="file" accept="image/*" id="stepsPhotoInput">`;
+  document.getElementById('stepsPhotoInput').addEventListener('change', stepsPhotoHandler);
+  document.getElementById('pointsBreakdownCard').style.display = 'none';
+
+  if (!firebaseReady || !currentPlayer) return;
+  const id = logDocId(currentPlayer, viewingDate);
+  const doc = await db.collection('dailyLogs').doc(id).get();
+  if (doc.exists){
+    const d = doc.data();
+    todayLogCache = { ...todayLogCache, ...d };
+    document.getElementById('workoutDesc').value = d.workoutDesc || '';
+    document.getElementById('cheatDesc').value = d.cheatDesc || '';
+    setCheckbox(document.getElementById('chk-workout'), !!d.workoutDone, 'sage');
+    setCheckbox(document.getElementById('chk-clean'), d.ateClean !== false, 'sage');
+    document.getElementById('cheatWrap').style.display = d.ateClean === false ? 'block' : 'none';
+    setCheckbox(document.getElementById('chk-steps'), !!d.stepsBonus, 'brass');
+    if (d.stepsPhotoUrl){
+      slot.classList.add('has-photo');
+      slot.innerHTML = `<img src="${d.stepsPhotoUrl}"><input type="file" accept="image/*" id="stepsPhotoInput">`;
+      document.getElementById('stepsPhotoInput').addEventListener('change', stepsPhotoHandler);
+    }
+    renderTodayBreakdown(d.points || 0, d);
+  }
+}
+async function stepsPhotoHandler(e){
+  const file = e.target.files[0]; if (!file) return;
+  pendingStepsPhoto = await resizeImage(file);
+  const url = URL.createObjectURL(pendingStepsPhoto);
+  const slot = document.getElementById('stepsPhotoSlot');
+  slot.classList.add('has-photo');
+  slot.innerHTML = `<img src="${url}"><input type="file" accept="image/*" id="stepsPhotoInput">`;
+  document.getElementById('stepsPhotoInput').addEventListener('change', stepsPhotoHandler);
+}
+
+function renderTodayBreakdown(total, d){
+  const card = document.getElementById('pointsBreakdownCard');
+  const el = document.getElementById('todayBreakdown');
+  card.style.display = 'block';
+  el.innerHTML = `
+    <div class="row"><span>Workout</span><span>${d.workoutDone ? '+'+POINTS.workout : '+0'}</span></div>
+    <div class="row"><span>Clean eating</span><span>${d.ateClean !== false ? '+'+POINTS.cleanEating : '+0'}</span></div>
+    <div class="row"><span>10K steps bonus</span><span>${d.stepsBonus ? '+'+POINTS.stepsBonus : '+0'}</span></div>
+    <div class="row" style="border-bottom:none; padding-top:4px; color:var(--cream); font-weight:600;"><span>Total today</span><span>${total}</span></div>
+  `;
+}
+
+document.getElementById('saveLogBtn').addEventListener('click', async () => {
+  if (!firebaseReady){ alert('Firebase is not configured yet — see README.md.'); return; }
+  if (!currentPlayer) return;
+  const btn = document.getElementById('saveLogBtn');
+  btn.disabled = true; btn.textContent = 'Saving...';
+
+  let stepsPhotoUrl = todayLogCache.stepsPhotoUrl || null;
+  if (pendingStepsPhoto){
+    stepsPhotoUrl = await uploadPhoto(pendingStepsPhoto, `steps/${currentPlayer}/${ymd(viewingDate)}.jpg`);
+  }
+  const ateClean = todayLogCache.ateClean;
+  const workoutDone = todayLogCache.workoutDone;
+  const stepsBonus = todayLogCache.stepsBonus && !!stepsPhotoUrl;
+
+  const points = (workoutDone ? POINTS.workout : 0)
+    + (ateClean ? POINTS.cleanEating : 0)
+    + (stepsBonus ? POINTS.stepsBonus : 0);
+
+  const data = {
+    player: currentPlayer,
+    date: ymd(viewingDate),
+    dayNumber: dayNumberFor(viewingDate),
+    workoutDone, workoutDesc: document.getElementById('workoutDesc').value.trim(),
+    ateClean, cheatDesc: ateClean ? '' : document.getElementById('cheatDesc').value.trim(),
+    stepsBonus, stepsPhotoUrl,
+    points,
+    updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+  };
+  await db.collection('dailyLogs').doc(logDocId(currentPlayer, viewingDate)).set(data, { merge: true });
+  pendingStepsPhoto = null;
+  renderTodayBreakdown(points, data);
+  btn.disabled = false; btn.textContent = "Save today's log";
+});
+
+/* =============================================================
+   LEADERBOARD
+============================================================= */
+function renderLeaderboard(logs, weighIns){
+  const totals = {}; const stats = {};
+  PLAYERS.forEach(p => { totals[p] = 0; stats[p] = { workouts:0, clean:0, steps:0, lbsLost:0 }; });
+
+  logs.forEach(l => {
+    if (!totals.hasOwnProperty(l.player)) return;
+    totals[l.player] += (l.points || 0);
+    if (l.workoutDone) stats[l.player].workouts++;
+    if (l.ateClean) stats[l.player].clean++;
+    if (l.stepsBonus) stats[l.player].steps++;
+  });
+  weighIns.forEach(w => {
+    if (!totals.hasOwnProperty(w.player)) return;
+    totals[w.player] += (w.points || 0);
+    if (w.diff < 0) stats[w.player].lbsLost += Math.abs(w.diff);
+  });
+
+  const ranked = PLAYERS.slice().sort((a,b) => totals[b] - totals[a]);
+  const list = document.getElementById('lbList');
+  list.innerHTML = ranked.map((p, i) => `
+    <div class="lb-card ${i===0 ? 'leader' : ''}">
+      <div class="lb-rank">${i===0 ? '★' : i+1}</div>
+      <div class="lb-info">
+        <div class="lb-name">${p}</div>
+        <div class="lb-stats">${stats[p].workouts} workouts · ${stats[p].clean} clean days · ${stats[p].steps} step bonuses · ${stats[p].lbsLost.toFixed(1)} lbs lost</div>
+      </div>
+      <div class="lb-pts">${totals[p]}<small>PTS</small></div>
+    </div>
+  `).join('');
+}
+
+/* =============================================================
+   WEIGH-INS
+============================================================= */
+let startWeights = {};
+
+async function loadStartWeights(){
+  const grid = document.getElementById('startWeightGrid');
+  const snap = await db.collection('startWeights').get();
+  startWeights = {};
+  snap.forEach(doc => startWeights[doc.id] = doc.data().weight);
+  grid.innerHTML = PLAYERS.map(p => `
+    <div class="stat-box"><div class="v">${startWeights[p] != null ? startWeights[p].toFixed(1) : '—'}</div><div class="k">${p} start (lbs)</div></div>
+  `).join('');
+  if (currentPlayer && startWeights[currentPlayer] != null){
+    document.getElementById('myStartWeight').value = startWeights[currentPlayer];
+  }
+}
+document.getElementById('saveStartWeightBtn').addEventListener('click', async () => {
+  if (!firebaseReady || !currentPlayer) return;
+  const val = parseFloat(document.getElementById('myStartWeight').value);
+  if (isNaN(val)) { alert('Enter a valid weight.'); return; }
+  await db.collection('startWeights').doc(currentPlayer).set({ player: currentPlayer, weight: val });
+  await loadStartWeights();
+});
+
+document.getElementById('weighDate').valueAsDate = new Date();
+document.getElementById('saveWeighBtn').addEventListener('click', async () => {
+  if (!firebaseReady || !currentPlayer) return;
+  const val = parseFloat(document.getElementById('weighValue').value);
+  const dateVal = document.getElementById('weighDate').value ? new Date(document.getElementById('weighDate').value + 'T00:00:00') : new Date();
+  if (isNaN(val)) { alert('Enter a valid weight.'); return; }
+
+  const weekNum = Math.max(1, Math.ceil(dayNumberFor(dateVal) / 7));
+
+  // find previous reference weight: last weigh-in before this week, or start weight
+  const snap = await db.collection('weighIns').where('player','==',currentPlayer).get();
+  let priorEntries = [];
+  snap.forEach(doc => { const d = doc.data(); if (d.week < weekNum) priorEntries.push(d); });
+  priorEntries.sort((a,b) => b.week - a.week);
+  const refWeight = priorEntries.length ? priorEntries[0].weight : (startWeights[currentPlayer] != null ? startWeights[currentPlayer] : val);
+
+  const diff = +(val - refWeight).toFixed(1);
+  let points = 0;
+  if (diff < 0){
+    points = Math.round(Math.abs(diff) * POINTS.weightLossPerLb);
+    if (Math.abs(diff) >= POINTS.bigLossBonusLbs) points += POINTS.bigLossBonus;
+  }
+
+  await db.collection('weighIns').doc(`${currentPlayer}_w${weekNum}`).set({
+    player: currentPlayer, week: weekNum, date: ymd(dateVal), weight: val, diff, points,
+    updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+  });
+  document.getElementById('weighValue').value = '';
+});
+
+function renderWeighHistory(weighIns){
+  const byWeek = {};
+  weighIns.forEach(w => { byWeek[w.week] = byWeek[w.week] || {}; byWeek[w.week][w.player] = w; });
+  const weeks = Object.keys(byWeek).sort((a,b) => a-b);
+  const el = document.getElementById('weighHistory');
+  if (!weeks.length){ el.innerHTML = '<div class="empty-state">No weigh-ins logged yet.</div>'; return; }
+  el.innerHTML = `<table class="weigh-table"><thead><tr><th>Wk</th>${PLAYERS.map(p=>`<th>${p}</th>`).join('')}</tr></thead><tbody>` +
+    weeks.map(wk => {
+      const row = byWeek[wk];
+      return `<tr><td>${wk}</td>` + PLAYERS.map(p => {
+        const w = row[p];
+        if (!w) return '<td>—</td>';
+        const cls = w.diff < 0 ? 'diff-neg' : (w.diff > 0 ? 'diff-pos' : '');
+        const sign = w.diff > 0 ? '+' : '';
+        return `<td>${w.weight.toFixed(1)} <span class="${cls}">(${sign}${w.diff.toFixed(1)})</span> · ${w.points}pt</td>`;
+      }).join('') + '</tr>';
+    }).join('') + '</tbody></table>';
+}
+
+/* =============================================================
+   PHOTOS
+============================================================= */
+async function saveCheckinPhoto(){
+  if (!firebaseReady || !currentPlayer || !pendingCheckinPhoto) return;
+  const path = `checkins/${currentPlayer}/${Date.now()}.jpg`;
+  const url = await uploadPhoto(pendingCheckinPhoto, path);
+  await db.collection('checkinPhotos').add({
+    player: currentPlayer, date: ymd(new Date()), url,
+    createdAt: firebase.firestore.FieldValue.serverTimestamp()
+  });
+  pendingCheckinPhoto = null;
+  const slot = document.getElementById('checkinPhotoSlot');
+  slot.innerHTML = `<span class="ph-text">Uploaded! Tap to add another</span>`;
+  slot.classList.remove('has-photo');
+}
+
+let galleryFilter = 'All';
+document.querySelectorAll('.filter-row .chip').forEach(chip => {
+  chip.addEventListener('click', () => {
+    document.querySelectorAll('.filter-row .chip').forEach(c => c.classList.remove('active'));
+    chip.classList.add('active');
+    galleryFilter = chip.dataset.filter;
+    renderGalleryCache();
+  });
+});
+let galleryCache = [];
+function renderGalleryCache(){
+  const items = galleryFilter === 'All' ? galleryCache : galleryCache.filter(g => g.player === galleryFilter);
+  const el = document.getElementById('gallery');
+  const empty = document.getElementById('galleryEmpty');
+  if (!items.length){ el.innerHTML = ''; empty.style.display = 'block'; return; }
+  empty.style.display = 'none';
+  el.innerHTML = items.map(g => `
+    <div class="g-item"><img src="${g.url}" loading="lazy"><div class="g-tag">${g.player} · ${g.date}</div></div>
+  `).join('');
+}
+
+/* =============================================================
+   LIVE LISTENERS
+============================================================= */
+function attachListeners(){
+  if (!firebaseReady) return;
+  db.collection('dailyLogs').onSnapshot(snap => {
+    const logs = []; snap.forEach(doc => logs.push(doc.data()));
+    window.__lastLogs = logs;
+    renderLeaderboard(logs, window.__lastWeighIns || []);
+  });
+  db.collection('weighIns').onSnapshot(snap => {
+    const weighIns = []; snap.forEach(doc => weighIns.push(doc.data()));
+    window.__lastWeighIns = weighIns;
+    renderLeaderboard(window.__lastLogs || [], weighIns);
+    renderWeighHistory(weighIns);
+  });
+  db.collection('checkinPhotos').orderBy('createdAt','desc').onSnapshot(snap => {
+    galleryCache = []; snap.forEach(doc => galleryCache.push(doc.data()));
+    renderGalleryCache();
+  });
+}
+
+/* =============================================================
+   BOOT
+============================================================= */
+function boot(){
+  renderStamp();
+  renderDayNav();
+  if (firebaseReady){
+    loadStartWeights();
+    attachListeners();
+  } else {
+    document.querySelectorAll('main').forEach(() => {});
+    const warn = document.createElement('div');
+    warn.className = 'banner warn';
+    warn.style.margin = '8px 16px';
+    warn.textContent = 'Firebase is not configured yet — data won\'t save or sync. See README.md to set it up (takes ~5 minutes, free).';
+    document.querySelector('main').prepend(warn);
+  }
+}
+initOnboarding();
+boot();
+setInterval(renderStamp, 60000);
+</script>
+</body>
+</html>
