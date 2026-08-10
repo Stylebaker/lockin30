@@ -16,7 +16,6 @@
 ============================================================ -->
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-storage-compat.js"></script>
 
 <style>
 /* =============================================================
@@ -153,12 +152,12 @@ main{max-width:640px; margin:0 auto; padding:8px 16px 24px;}
 .check-points{font-family:var(--font-mono); font-size:11px; color:var(--brass); margin-left:6px;}
 .check-desc{font-size:12.5px; color:var(--muted); margin-top:2px;}
 
-input[type=text], textarea, input[type=number], input[type=date]{
+input[type=text], textarea, input[type=number], input[type=date], select{
   width:100%; background:var(--panel-alt); border:1px solid var(--border); color:var(--cream);
   font-family:var(--font-body); font-size:14.5px; padding:10px 12px; border-radius:4px; margin-top:8px;
 }
 textarea{resize:vertical; min-height:56px;}
-input:focus, textarea:focus{outline:2px solid var(--brass-dim); outline-offset:1px;}
+input:focus, textarea:focus, select:focus{outline:2px solid var(--brass-dim); outline-offset:1px;}
 label.field-label{font-family:var(--font-mono); font-size:10.5px; color:var(--muted); text-transform:uppercase; letter-spacing:0.08em; display:block; margin-top:10px;}
 
 .btn{
@@ -170,15 +169,6 @@ label.field-label{font-family:var(--font-mono); font-size:10.5px; color:var(--mu
 .btn.secondary{background:var(--panel-alt); color:var(--cream); border:1px solid var(--border);}
 .btn.small{width:auto; padding:9px 14px; font-size:11px; margin-top:0;}
 .btn:disabled{opacity:0.4;}
-
-.photo-slot{
-  border:1.5px dashed var(--border); border-radius:6px; padding:14px; text-align:center;
-  margin-top:10px; cursor:pointer; background:var(--panel-alt);
-}
-.photo-slot.has-photo{border-style:solid; border-color:var(--sage); padding:6px;}
-.photo-slot img{width:100%; max-height:220px; object-fit:cover; border-radius:4px; display:block;}
-.photo-slot .ph-text{font-family:var(--font-mono); font-size:11.5px; color:var(--muted); text-transform:uppercase; letter-spacing:0.06em;}
-.photo-slot input{display:none;}
 
 .banner{
   font-family:var(--font-mono); font-size:11.5px; padding:10px 12px; border-radius:4px;
@@ -225,16 +215,38 @@ label.field-label{font-family:var(--font-mono); font-size:10.5px; color:var(--mu
 .diff-neg{color:var(--sage);}
 .diff-pos{color:var(--rust);}
 
-/* photos gallery */
-.gallery{display:grid; grid-template-columns:1fr 1fr; gap:8px;}
-.gallery .g-item{position:relative; border-radius:6px; overflow:hidden; border:1px solid var(--border); aspect-ratio:1/1;}
-.gallery .g-item img{width:100%; height:100%; object-fit:cover; display:block;}
-.gallery .g-item .g-tag{position:absolute; bottom:0; left:0; right:0; background:linear-gradient(transparent, rgba(0,0,0,0.75)); padding:14px 8px 6px; font-family:var(--font-mono); font-size:9.5px; letter-spacing:0.06em; text-transform:uppercase;}
 .empty-state{text-align:center; padding:30px 10px; color:var(--muted); font-family:var(--font-mono); font-size:12px;}
 
 .filter-row{display:flex; gap:8px; margin-bottom:12px;}
-.chip{flex:1; text-align:center; padding:8px; border:1px solid var(--border); border-radius:4px; font-family:var(--font-mono); font-size:11px; text-transform:uppercase; letter-spacing:0.06em; color:var(--muted); background:var(--panel-alt);}
+.chip{flex:1; text-align:center; padding:8px; border:1px solid var(--border); border-radius:4px; font-family:var(--font-mono); font-size:11px; text-transform:uppercase; letter-spacing:0.06em; color:var(--muted); background:var(--panel-alt); cursor:pointer;}
 .chip.active{border-color:var(--brass); color:var(--brass); background:var(--brass-glow);}
+
+/* ---------- workout tracker ---------- */
+.tmpl-card{background:var(--panel-alt); border:1px solid var(--border-soft); border-radius:6px; padding:12px; margin-bottom:10px;}
+.tmpl-card .t-name{font-family:var(--font-display); font-size:15px; letter-spacing:0.02em;}
+.tmpl-card .t-meta{font-family:var(--font-mono); font-size:10.5px; color:var(--muted); margin-top:2px;}
+.tmpl-card .t-exlist{font-size:12px; color:var(--cream); margin-top:6px; opacity:0.85; line-height:1.5;}
+
+.exercise-card{background:var(--panel-alt); border:1px solid var(--border-soft); border-radius:6px; padding:12px; margin-top:12px;}
+.exercise-card .ex-head{display:flex; justify-content:space-between; align-items:flex-start;}
+.exercise-card .ex-name{font-family:var(--font-display); font-size:15px; letter-spacing:0.02em;}
+.exercise-card .ex-group{font-family:var(--font-mono); font-size:9.5px; color:var(--muted); text-transform:uppercase; letter-spacing:0.06em; margin-top:2px;}
+.exercise-card .ex-remove{background:none; border:none; color:var(--rust); font-family:var(--font-mono); font-size:11px; text-transform:uppercase; letter-spacing:0.06em; padding:4px;}
+.prev-hint{font-family:var(--font-mono); font-size:11px; color:var(--brass-dim); margin-top:6px; margin-bottom:6px; line-height:1.5;}
+.set-row{display:grid; grid-template-columns:20px 1fr 1fr 1.3fr 22px; gap:6px; align-items:center; margin-top:6px;}
+.set-row .set-num{font-family:var(--font-mono); font-size:11px; color:var(--muted); text-align:center;}
+.set-row input, .set-row select{margin-top:0; padding:8px 6px; font-size:12.5px;}
+.set-row .set-remove{background:none; border:none; color:var(--muted); font-size:17px; padding:0;}
+.set-labels{display:grid; grid-template-columns:20px 1fr 1fr 1.3fr 22px; gap:6px; margin-top:10px;}
+.set-labels span{font-family:var(--font-mono); font-size:9px; color:var(--muted-dim); text-transform:uppercase; letter-spacing:0.05em; text-align:center;}
+.add-set-btn{font-family:var(--font-mono); font-size:11px; color:var(--brass); background:none; border:1px dashed var(--border); border-radius:4px; padding:8px; width:100%; margin-top:8px; text-transform:uppercase; letter-spacing:0.06em;}
+.pick-group-label{font-family:var(--font-mono); font-size:10px; color:var(--muted); text-transform:uppercase; letter-spacing:0.1em; margin:12px 0 4px;}
+.pick-item{display:flex; justify-content:space-between; align-items:center; padding:10px 8px; border-bottom:1px solid var(--border-soft); cursor:pointer; font-size:14px;}
+.pick-item:active{background:var(--panel-alt);}
+.pick-item .added-tag{font-family:var(--font-mono); font-size:9px; color:var(--sage); text-transform:uppercase;}
+.sess-row{padding:10px 0; border-bottom:1px solid var(--border-soft);}
+.sess-row .s-name{font-size:14px; font-weight:600;}
+.sess-row .s-meta{font-family:var(--font-mono); font-size:10.5px; color:var(--muted); margin-top:2px;}
 
 /* onboarding overlay */
 .overlay{position:fixed; inset:0; background:var(--bg); z-index:100; display:flex; align-items:center; justify-content:center; flex-direction:column; padding:24px; text-align:center;}
@@ -247,6 +259,16 @@ label.field-label{font-family:var(--font-mono); font-size:10.5px; color:var(--mu
   color:var(--cream); font-family:var(--font-display); font-size:17px; letter-spacing:0.03em;
 }
 .overlay .pick button:active{border-color:var(--brass); background:var(--brass-glow);}
+
+/* exercise picker modal */
+#exercisePicker{align-items:flex-start; padding:40px 16px; z-index:90; overflow-y:auto;}
+#exercisePicker .picker-panel{
+  width:100%; max-width:440px; background:var(--panel); border:1px solid var(--border);
+  border-radius:8px; padding:16px; max-height:calc(100vh - 80px); overflow-y:auto; text-align:left;
+}
+#exercisePicker .picker-head{display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;}
+#exercisePicker .picker-head h3{font-size:16px;}
+#exercisePicker .close-btn{background:none; border:none; color:var(--muted); font-size:22px; line-height:1; padding:4px;}
 
 .spinner-line{font-family:var(--font-mono); font-size:11px; color:var(--muted-dim); text-align:center; padding:20px;}
 </style>
@@ -320,11 +342,7 @@ label.field-label{font-family:var(--font-mono); font-size:10.5px; color:var(--mu
         <div class="checkbox" id="chk-steps"><svg viewBox="0 0 24 24" fill="none"><path d="M4 12l5 5L20 6" stroke="#15130f" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
         <div class="check-body">
           <div class="check-title">10K+ steps <span class="check-points">+5 bonus</span></div>
-          <div class="check-desc">Requires proof photo (screenshot of step count)</div>
-          <div class="photo-slot" id="stepsPhotoSlot">
-            <span class="ph-text">Tap to upload proof</span>
-            <input type="file" accept="image/*" id="stepsPhotoInput">
-          </div>
+          <div class="check-desc">Self-reported — honor system, no proof needed.</div>
         </div>
       </div>
 
@@ -350,7 +368,7 @@ label.field-label{font-family:var(--font-mono); font-size:10.5px; color:var(--mu
       <div class="points-legend">
         <div class="row"><span>Workout completed</span><span>+10</span></div>
         <div class="row"><span>Ate clean (no cheat)</span><span>+10</span></div>
-        <div class="row"><span>10K+ steps (w/ photo proof)</span><span>+5</span></div>
+        <div class="row"><span>10K+ steps</span><span>+5</span></div>
         <div class="row"><span>Weekly weight lost</span><span>+3 / lb</span></div>
         <div class="row"><span>Lost 2+ lbs in a week</span><span>+10 bonus</span></div>
       </div>
@@ -384,33 +402,71 @@ label.field-label{font-family:var(--font-mono); font-size:10.5px; color:var(--mu
     </div>
   </section>
 
-  <!-- ============ PHOTOS ============ -->
-  <section id="view-photos" class="view">
+  <!-- ============ WORKOUT TRACKER ============ -->
+  <section id="view-workout" class="view">
     <div class="card">
-      <h2>Check-in photo</h2>
-      <div class="hint">Optional. Just for fun — not required for points.</div>
-      <div class="photo-slot" id="checkinPhotoSlot">
-        <span class="ph-text">Tap to upload a check-in pic</span>
-        <input type="file" accept="image/*" id="checkinPhotoInput">
+      <h2>Shared Templates</h2>
+      <div class="hint">Workouts either of you has saved. Use one to fill in this week's numbers and try to beat last time.</div>
+      <div id="templatesList"></div>
+    </div>
+
+    <div class="card" id="builderCard">
+      <h2>Log a Workout</h2>
+      <div class="hint">Start from scratch or use a template above.</div>
+      <button class="btn secondary" id="startBlankBtn">+ Start blank workout</button>
+
+      <div id="activeWorkoutArea" style="display:none;">
+        <label class="field-label">Workout name</label>
+        <input type="text" id="activeWorkoutName" placeholder="e.g. Push Day A">
+
+        <div id="exerciseList"></div>
+
+        <button class="btn secondary" id="addExerciseBtn">+ Add exercise</button>
+        <button class="btn" id="finishWorkoutBtn">Finish &amp; save workout</button>
+        <button class="btn secondary" id="cancelWorkoutBtn" style="background:transparent; border-color:var(--rust); color:var(--rust);">Cancel workout</button>
       </div>
     </div>
 
-    <div class="filter-row">
-      <div class="chip active" data-filter="All">All</div>
-      <div class="chip" data-filter="Ben">Ben</div>
-      <div class="chip" data-filter="Jace">Jace</div>
+    <div class="card" id="summaryCard" style="display:none;">
+      <h2>Workout Summary</h2>
+      <div id="summaryBody"></div>
     </div>
-    <div class="gallery" id="gallery"></div>
-    <div class="empty-state" id="galleryEmpty">No photos yet.</div>
+
+    <div class="card">
+      <h2>Recent Workouts</h2>
+      <div id="sessionHistoryList"><div class="empty-state">No workouts logged yet.</div></div>
+    </div>
   </section>
 
 </main>
+
+<!-- ============ EXERCISE PICKER MODAL ============ -->
+<div class="overlay" id="exercisePicker" style="display:none;">
+  <div class="picker-panel">
+    <div class="picker-head">
+      <h3>Add Exercise</h3>
+      <button class="close-btn" id="closePickerBtn">×</button>
+    </div>
+    <input type="text" id="exerciseSearch" placeholder="Search lifts...">
+    <div class="filter-row" id="muscleGroupChips" style="margin-top:10px; flex-wrap:wrap;"></div>
+    <div id="exercisePickList" style="margin-top:6px;"></div>
+    <div class="divider"></div>
+    <div id="customExerciseForm">
+      <h3 style="font-size:13px; margin-bottom:4px;">Can't find it? Add your own</h3>
+      <div class="hint" style="margin-bottom:0;">Saved to the shared library so both of you can use it.</div>
+      <input type="text" id="customExName" placeholder="Exercise name">
+      <label class="field-label">Muscle group</label>
+      <select id="customExGroup"></select>
+      <button class="btn secondary" id="addCustomExBtn">Add to library</button>
+    </div>
+  </div>
+</div>
 
 <nav class="tabs">
   <button class="tab-btn active" data-view="today"><span class="ic">✓</span>Today</button>
   <button class="tab-btn" data-view="leaderboard"><span class="ic">🏆</span>Board</button>
   <button class="tab-btn" data-view="weighins"><span class="ic">⚖</span>Weigh-In</button>
-  <button class="tab-btn" data-view="photos"><span class="ic">📷</span>Photos</button>
+  <button class="tab-btn" data-view="workout"><span class="ic">🏋</span>Workout</button>
 </nav>
 
 <script>
@@ -431,6 +487,21 @@ const POINTS = {
 };
 
 /* =============================================================
+   BUILT-IN EXERCISE LIBRARY — grouped by muscle group
+============================================================= */
+const BUILTIN_LIBRARY = {
+  'Chest': ['Bench Press','Incline Bench Press','Dumbbell Bench Press','Push-Ups','Cable Fly','Dips'],
+  'Back': ['Deadlift','Pull-Ups','Lat Pulldown','Barbell Row','Seated Cable Row','T-Bar Row'],
+  'Legs': ['Back Squat','Front Squat','Leg Press','Walking Lunges','Leg Extension','Leg Curl','Romanian Deadlift','Calf Raise'],
+  'Shoulders': ['Overhead Press','Lateral Raise','Front Raise','Rear Delt Fly','Arnold Press'],
+  'Arms': ['Barbell Bicep Curl','Hammer Curl','Tricep Pushdown','Skull Crushers','Preacher Curl','Close-Grip Bench Press'],
+  'Core': ['Plank','Hanging Leg Raise','Cable Crunch','Russian Twist','Ab Wheel Rollout'],
+  'Cardio': ['Running','Cycling','Rowing','Stair Climber']
+};
+const MUSCLE_GROUPS = Object.keys(BUILTIN_LIBRARY);
+const EFFORT_LEVELS = ['Easy','Moderate','Hard','Max Effort'];
+
+/* =============================================================
    FIREBASE — paste your project config here. See README.md.
 ============================================================= */
 const firebaseConfig = {
@@ -442,12 +513,11 @@ const firebaseConfig = {
   appId: "1:424313748030:web:e8bb3aae451efc120f2f6f"
 };
 
-let db, storage, firebaseReady = false;
+let db, firebaseReady = false;
 try {
   if (firebaseConfig.apiKey !== "PASTE_ME") {
     firebase.initializeApp(firebaseConfig);
     db = firebase.firestore();
-    storage = firebase.storage();
     firebaseReady = true;
   }
 } catch (e) { console.error(e); }
@@ -457,7 +527,6 @@ try {
 ============================================================= */
 let currentPlayer = localStorage.getItem('lockin_player') || null;
 let viewingDate = new Date(); // for the day-nav on Today tab
-let pendingStepsPhoto = null, pendingCheckinPhoto = null;
 
 function ymd(d){
   const y = d.getFullYear(), m = String(d.getMonth()+1).padStart(2,'0'), day = String(d.getDate()).padStart(2,'0');
@@ -479,31 +548,7 @@ function fmtDateLabel(d){
   return d.toLocaleDateString('en-US', { weekday:'short', month:'short', day:'numeric' });
 }
 function otherPlayer(p){ return PLAYERS.find(x => x !== p); }
-
-function resizeImage(file, maxW = 1100, quality = 0.72){
-  return new Promise((resolve, reject) => {
-    const img = new Image();
-    const reader = new FileReader();
-    reader.onload = e => { img.onload = () => {
-      let w = img.width, h = img.height;
-      if (w > maxW){ h = Math.round(h * (maxW / w)); w = maxW; }
-      const canvas = document.createElement('canvas');
-      canvas.width = w; canvas.height = h;
-      canvas.getContext('2d').drawImage(img, 0, 0, w, h);
-      canvas.toBlob(blob => resolve(blob), 'image/jpeg', quality);
-    };
-    img.onerror = reject;
-    img.src = e.target.result; };
-    reader.onerror = reject;
-    reader.readAsDataURL(file);
-  });
-}
-
-async function uploadPhoto(blob, path){
-  const ref = storage.ref().child(path);
-  await ref.put(blob, { contentType: 'image/jpeg' });
-  return await ref.getDownloadURL();
-}
+function slug(str){ return String(str).toLowerCase().trim().replace(/[^a-z0-9]+/g,'-').replace(/(^-|-$)/g,''); }
 
 /* =============================================================
    ONBOARDING — pick Ben or Jace on this device
@@ -569,7 +614,7 @@ function renderStamp(){
 /* =============================================================
    TODAY TAB
 ============================================================= */
-let todayLogCache = { workoutDone:false, workoutDesc:'', ateClean:true, cheatDesc:'', stepsBonus:false, stepsPhotoUrl:null };
+let todayLogCache = { workoutDone:false, workoutDesc:'', ateClean:true, cheatDesc:'', stepsBonus:false };
 
 function setCheckbox(el, on, colorClass){
   el.classList.toggle('checked', on);
@@ -613,45 +658,21 @@ document.getElementById('chk-clean').addEventListener('click', function(){
   document.getElementById('cheatWrap').style.display = todayLogCache.ateClean ? 'none' : 'block';
 });
 document.getElementById('chk-steps').addEventListener('click', function(){
-  if (!todayLogCache.stepsBonus && !pendingStepsPhoto && !todayLogCache.stepsPhotoUrl){
-    alert('Upload a proof photo first to check this box.');
-    return;
-  }
   todayLogCache.stepsBonus = !todayLogCache.stepsBonus;
   setCheckbox(this, todayLogCache.stepsBonus, 'brass');
 });
-
-document.getElementById('stepsPhotoSlot').addEventListener('click', () => document.getElementById('stepsPhotoInput').click());
-document.getElementById('stepsPhotoInput').addEventListener('change', stepsPhotoHandler);
-
-document.getElementById('checkinPhotoSlot').addEventListener('click', () => document.getElementById('checkinPhotoInput').click());
-document.getElementById('checkinPhotoInput').addEventListener('change', checkinPhotoHandler);
-async function checkinPhotoHandler(e){
-  const file = e.target.files[0]; if (!file) return;
-  pendingCheckinPhoto = await resizeImage(file);
-  const url = URL.createObjectURL(pendingCheckinPhoto);
-  const slot = document.getElementById('checkinPhotoSlot');
-  slot.innerHTML = `<img src="${url}">`;
-  slot.classList.add('has-photo');
-  await saveCheckinPhoto();
-}
 
 function logDocId(player, date){ return `${player}_${ymd(date)}`; }
 
 async function loadDayLog(){
   // reset UI
-  todayLogCache = { workoutDone:false, workoutDesc:'', ateClean:true, cheatDesc:'', stepsBonus:false, stepsPhotoUrl:null };
-  pendingStepsPhoto = null;
+  todayLogCache = { workoutDone:false, workoutDesc:'', ateClean:true, cheatDesc:'', stepsBonus:false };
   document.getElementById('workoutDesc').value = '';
   document.getElementById('cheatDesc').value = '';
   document.getElementById('cheatWrap').style.display = 'none';
   setCheckbox(document.getElementById('chk-workout'), false);
   setCheckbox(document.getElementById('chk-clean'), true);
   setCheckbox(document.getElementById('chk-steps'), false);
-  const slot = document.getElementById('stepsPhotoSlot');
-  slot.classList.remove('has-photo');
-  slot.innerHTML = `<span class="ph-text">Tap to upload proof</span><input type="file" accept="image/*" id="stepsPhotoInput">`;
-  document.getElementById('stepsPhotoInput').addEventListener('change', stepsPhotoHandler);
   document.getElementById('pointsBreakdownCard').style.display = 'none';
 
   if (!firebaseReady || !currentPlayer) return;
@@ -666,22 +687,8 @@ async function loadDayLog(){
     setCheckbox(document.getElementById('chk-clean'), d.ateClean !== false, 'sage');
     document.getElementById('cheatWrap').style.display = d.ateClean === false ? 'block' : 'none';
     setCheckbox(document.getElementById('chk-steps'), !!d.stepsBonus, 'brass');
-    if (d.stepsPhotoUrl){
-      slot.classList.add('has-photo');
-      slot.innerHTML = `<img src="${d.stepsPhotoUrl}"><input type="file" accept="image/*" id="stepsPhotoInput">`;
-      document.getElementById('stepsPhotoInput').addEventListener('change', stepsPhotoHandler);
-    }
     renderTodayBreakdown(d.points || 0, d);
   }
-}
-async function stepsPhotoHandler(e){
-  const file = e.target.files[0]; if (!file) return;
-  pendingStepsPhoto = await resizeImage(file);
-  const url = URL.createObjectURL(pendingStepsPhoto);
-  const slot = document.getElementById('stepsPhotoSlot');
-  slot.classList.add('has-photo');
-  slot.innerHTML = `<img src="${url}"><input type="file" accept="image/*" id="stepsPhotoInput">`;
-  document.getElementById('stepsPhotoInput').addEventListener('change', stepsPhotoHandler);
 }
 
 function renderTodayBreakdown(total, d){
@@ -702,13 +709,9 @@ document.getElementById('saveLogBtn').addEventListener('click', async () => {
   const btn = document.getElementById('saveLogBtn');
   btn.disabled = true; btn.textContent = 'Saving...';
 
-  let stepsPhotoUrl = todayLogCache.stepsPhotoUrl || null;
-  if (pendingStepsPhoto){
-    stepsPhotoUrl = await uploadPhoto(pendingStepsPhoto, `steps/${currentPlayer}/${ymd(viewingDate)}.jpg`);
-  }
   const ateClean = todayLogCache.ateClean;
   const workoutDone = todayLogCache.workoutDone;
-  const stepsBonus = todayLogCache.stepsBonus && !!stepsPhotoUrl;
+  const stepsBonus = todayLogCache.stepsBonus;
 
   const points = (workoutDone ? POINTS.workout : 0)
     + (ateClean ? POINTS.cleanEating : 0)
@@ -720,12 +723,11 @@ document.getElementById('saveLogBtn').addEventListener('click', async () => {
     dayNumber: dayNumberFor(viewingDate),
     workoutDone, workoutDesc: document.getElementById('workoutDesc').value.trim(),
     ateClean, cheatDesc: ateClean ? '' : document.getElementById('cheatDesc').value.trim(),
-    stepsBonus, stepsPhotoUrl,
+    stepsBonus,
     points,
     updatedAt: firebase.firestore.FieldValue.serverTimestamp()
   };
   await db.collection('dailyLogs').doc(logDocId(currentPlayer, viewingDate)).set(data, { merge: true });
-  pendingStepsPhoto = null;
   renderTodayBreakdown(points, data);
   btn.disabled = false; btn.textContent = "Save today's log";
 });
@@ -839,40 +841,298 @@ function renderWeighHistory(weighIns){
 }
 
 /* =============================================================
-   PHOTOS
+   WORKOUT TRACKER
 ============================================================= */
-async function saveCheckinPhoto(){
-  if (!firebaseReady || !currentPlayer || !pendingCheckinPhoto) return;
-  const path = `checkins/${currentPlayer}/${Date.now()}.jpg`;
-  const url = await uploadPhoto(pendingCheckinPhoto, path);
-  await db.collection('checkinPhotos').add({
-    player: currentPlayer, date: ymd(new Date()), url,
-    createdAt: firebase.firestore.FieldValue.serverTimestamp()
+let libraryCustom = [];        // custom exercises shared in Firestore: {id, name, muscleGroup, addedBy}
+let templatesCache = [];       // shared workout templates
+let sessionsCache = [];        // recent logged sessions (both players)
+let exerciseHistoryCache = {}; // key `${player}__${slug(name)}` -> {history:[{date,sets}]}
+let activeWorkout = null;      // { exercises: [{name, muscleGroup, sets:[{reps,weight,effort}]}] }
+let pickerFilter = 'All';
+
+function allExercisesGrouped(){
+  const grouped = {};
+  MUSCLE_GROUPS.forEach(g => grouped[g] = [...BUILTIN_LIBRARY[g]]);
+  libraryCustom.forEach(ex => {
+    if (!grouped[ex.muscleGroup]) grouped[ex.muscleGroup] = [];
+    if (!grouped[ex.muscleGroup].includes(ex.name)) grouped[ex.muscleGroup].push(ex.name);
   });
-  pendingCheckinPhoto = null;
-  const slot = document.getElementById('checkinPhotoSlot');
-  slot.innerHTML = `<span class="ph-text">Uploaded! Tap to add another</span>`;
-  slot.classList.remove('has-photo');
+  return grouped;
 }
 
-let galleryFilter = 'All';
-document.querySelectorAll('.filter-row .chip').forEach(chip => {
-  chip.addEventListener('click', () => {
-    document.querySelectorAll('.filter-row .chip').forEach(c => c.classList.remove('active'));
-    chip.classList.add('active');
-    galleryFilter = chip.dataset.filter;
-    renderGalleryCache();
+function populateCustomGroupSelect(){
+  const sel = document.getElementById('customExGroup');
+  sel.innerHTML = MUSCLE_GROUPS.map(g => `<option value="${g}">${g}</option>`).join('') + '<option value="Other">Other</option>';
+}
+
+/* ---------- exercise picker modal ---------- */
+function renderMuscleChips(){
+  const wrap = document.getElementById('muscleGroupChips');
+  const groups = ['All', ...MUSCLE_GROUPS];
+  wrap.innerHTML = groups.map(g => `<div class="chip ${g===pickerFilter?'active':''}" data-g="${g}" style="flex:none; padding:6px 10px; margin:2px;">${g}</div>`).join('');
+  wrap.querySelectorAll('.chip').forEach(c => c.addEventListener('click', () => {
+    pickerFilter = c.dataset.g; renderMuscleChips(); renderPickList();
+  }));
+}
+function renderPickList(){
+  const grouped = allExercisesGrouped();
+  const search = document.getElementById('exerciseSearch').value.trim().toLowerCase();
+  const allGroups = Object.keys(grouped);
+  const groupsToShow = pickerFilter === 'All' ? allGroups : [pickerFilter];
+  const el = document.getElementById('exercisePickList');
+  let html = '';
+  groupsToShow.forEach(g => {
+    const items = (grouped[g]||[]).filter(name => name.toLowerCase().includes(search));
+    if (!items.length) return;
+    html += `<div class="pick-group-label">${g}</div>`;
+    items.forEach(name => {
+      const already = activeWorkout && activeWorkout.exercises.some(e => e.name === name);
+      html += `<div class="pick-item" data-name="${name}" data-group="${g}">${name} ${already?'<span class="added-tag">added</span>':''}</div>`;
+    });
   });
+  el.innerHTML = html || '<div class="empty-state">No matches — add it below.</div>';
+  el.querySelectorAll('.pick-item').forEach(item => item.addEventListener('click', () => {
+    addExerciseToActiveWorkout(item.dataset.name, item.dataset.group);
+    closeExercisePicker();
+  }));
+}
+document.getElementById('exerciseSearch').addEventListener('input', renderPickList);
+
+function openExercisePicker(){
+  if (!activeWorkout){ alert('Start a workout first.'); return; }
+  pickerFilter = 'All';
+  document.getElementById('exerciseSearch').value = '';
+  renderMuscleChips();
+  renderPickList();
+  document.getElementById('exercisePicker').style.display = 'flex';
+}
+function closeExercisePicker(){ document.getElementById('exercisePicker').style.display = 'none'; }
+document.getElementById('addExerciseBtn').addEventListener('click', openExercisePicker);
+document.getElementById('closePickerBtn').addEventListener('click', closeExercisePicker);
+
+document.getElementById('addCustomExBtn').addEventListener('click', async () => {
+  const name = document.getElementById('customExName').value.trim();
+  const group = document.getElementById('customExGroup').value;
+  if (!name){ alert('Enter an exercise name.'); return; }
+  if (firebaseReady){
+    try{
+      await db.collection('customExercises').add({
+        name, muscleGroup: group, addedBy: currentPlayer || 'unknown',
+        createdAt: firebase.firestore.FieldValue.serverTimestamp()
+      });
+    } catch(e){ console.error(e); }
+  } else {
+    libraryCustom.push({ name, muscleGroup: group });
+  }
+  addExerciseToActiveWorkout(name, group);
+  document.getElementById('customExName').value = '';
+  closeExercisePicker();
 });
-let galleryCache = [];
-function renderGalleryCache(){
-  const items = galleryFilter === 'All' ? galleryCache : galleryCache.filter(g => g.player === galleryFilter);
-  const el = document.getElementById('gallery');
-  const empty = document.getElementById('galleryEmpty');
-  if (!items.length){ el.innerHTML = ''; empty.style.display = 'block'; return; }
-  empty.style.display = 'none';
-  el.innerHTML = items.map(g => `
-    <div class="g-item"><img src="${g.url}" loading="lazy"><div class="g-tag">${g.player} · ${g.date}</div></div>
+
+/* ---------- active workout builder ---------- */
+function startBlankWorkout(){
+  activeWorkout = { exercises: [] };
+  document.getElementById('activeWorkoutName').value = '';
+  document.getElementById('activeWorkoutArea').style.display = 'block';
+  document.getElementById('summaryCard').style.display = 'none';
+  renderActiveWorkout();
+  document.getElementById('activeWorkoutArea').scrollIntoView({behavior:'smooth', block:'start'});
+}
+document.getElementById('startBlankBtn').addEventListener('click', startBlankWorkout);
+
+function useTemplate(tmpl){
+  activeWorkout = { exercises: tmpl.exercises.map(e => ({ name: e.name, muscleGroup: e.muscleGroup, sets: [{reps:'',weight:'',effort:'Moderate'}] })) };
+  document.getElementById('activeWorkoutName').value = tmpl.name;
+  document.getElementById('activeWorkoutArea').style.display = 'block';
+  document.getElementById('summaryCard').style.display = 'none';
+  tmpl.exercises.forEach(e => fetchExerciseHistory(e.name));
+  renderActiveWorkout();
+  document.getElementById('activeWorkoutArea').scrollIntoView({behavior:'smooth', block:'start'});
+}
+
+document.getElementById('cancelWorkoutBtn').addEventListener('click', () => {
+  if (!confirm('Discard this workout?')) return;
+  activeWorkout = null;
+  document.getElementById('activeWorkoutArea').style.display = 'none';
+});
+
+function addExerciseToActiveWorkout(name, group){
+  if (!activeWorkout) return;
+  if (activeWorkout.exercises.some(e => e.name === name)) return;
+  activeWorkout.exercises.push({ name, muscleGroup: group, sets: [{reps:'',weight:'',effort:'Moderate'}] });
+  renderActiveWorkout();
+  fetchExerciseHistory(name);
+}
+function removeExercise(i){ activeWorkout.exercises.splice(i,1); renderActiveWorkout(); }
+function addSetRow(i){ activeWorkout.exercises[i].sets.push({reps:'',weight:'',effort:'Moderate'}); renderActiveWorkout(); }
+function removeSetRow(i,j){ activeWorkout.exercises[i].sets.splice(j,1); renderActiveWorkout(); }
+function updateSetField(i,j,field,value){ activeWorkout.exercises[i].sets[j][field] = value; }
+
+async function fetchExerciseHistory(name){
+  if (!firebaseReady || !currentPlayer) return null;
+  const key = `${currentPlayer}__${slug(name)}`;
+  if (exerciseHistoryCache[key] !== undefined) return exerciseHistoryCache[key];
+  try{
+    const doc = await db.collection('exerciseHistory').doc(key).get();
+    exerciseHistoryCache[key] = doc.exists ? doc.data() : null;
+  } catch(e){ exerciseHistoryCache[key] = null; }
+  renderActiveWorkout();
+  return exerciseHistoryCache[key];
+}
+function prevHintFor(name){
+  const key = `${currentPlayer}__${slug(name)}`;
+  const data = exerciseHistoryCache[key];
+  if (data === undefined) return 'Loading previous data...';
+  if (!data || !data.history || !data.history.length) return "No previous data yet — this'll be your baseline.";
+  const last = data.history[0];
+  const setsStr = last.sets.map(s => `${s.reps}×${s.weight}lb`).join(', ');
+  return `Last time (${last.date}): ${setsStr}`;
+}
+
+function renderActiveWorkout(){
+  const el = document.getElementById('exerciseList');
+  if (!activeWorkout){ el.innerHTML=''; return; }
+  el.innerHTML = activeWorkout.exercises.map((ex,i) => `
+    <div class="exercise-card">
+      <div class="ex-head">
+        <div>
+          <div class="ex-name">${ex.name}</div>
+          <div class="ex-group">${ex.muscleGroup}</div>
+        </div>
+        <button class="ex-remove" data-remove-ex="${i}">Remove</button>
+      </div>
+      <div class="prev-hint">${prevHintFor(ex.name)}</div>
+      <div class="set-labels"><span></span><span>Reps</span><span>Weight</span><span>Effort</span><span></span></div>
+      ${ex.sets.map((s,j) => `
+        <div class="set-row">
+          <div class="set-num">${j+1}</div>
+          <input type="number" inputmode="numeric" placeholder="0" value="${s.reps}" data-i="${i}" data-j="${j}" data-field="reps">
+          <input type="number" inputmode="decimal" step="0.5" placeholder="0" value="${s.weight}" data-i="${i}" data-j="${j}" data-field="weight">
+          <select data-i="${i}" data-j="${j}" data-field="effort">
+            ${EFFORT_LEVELS.map(o=>`<option value="${o}" ${s.effort===o?'selected':''}>${o}</option>`).join('')}
+          </select>
+          <button class="set-remove" data-remove-set="${i}:${j}">×</button>
+        </div>
+      `).join('')}
+      <button class="add-set-btn" data-add-set="${i}">+ Add set</button>
+    </div>
+  `).join('');
+
+  el.querySelectorAll('[data-remove-ex]').forEach(b => b.addEventListener('click', () => removeExercise(+b.dataset.removeEx)));
+  el.querySelectorAll('[data-add-set]').forEach(b => b.addEventListener('click', () => addSetRow(+b.dataset.addSet)));
+  el.querySelectorAll('[data-remove-set]').forEach(b => b.addEventListener('click', () => {
+    const [i,j] = b.dataset.removeSet.split(':').map(Number); removeSetRow(i,j);
+  }));
+  el.querySelectorAll('input[data-field], select[data-field]').forEach(inp => {
+    inp.addEventListener('change', () => updateSetField(+inp.dataset.i, +inp.dataset.j, inp.dataset.field, inp.value));
+  });
+}
+
+/* ---------- finish & save workout ---------- */
+document.getElementById('finishWorkoutBtn').addEventListener('click', async () => {
+  if (!activeWorkout || !activeWorkout.exercises.length){ alert('Add at least one exercise.'); return; }
+  const name = document.getElementById('activeWorkoutName').value.trim();
+  if (!name){ alert("Give this workout a name — that's what makes it a reusable template."); return; }
+
+  const cleanExercises = activeWorkout.exercises.map(ex => ({
+    name: ex.name, muscleGroup: ex.muscleGroup,
+    sets: ex.sets.filter(s => s.reps !== '' && s.weight !== '' && !isNaN(+s.reps) && !isNaN(+s.weight))
+                 .map(s => ({ reps:+s.reps, weight:+s.weight, effort:s.effort }))
+  })).filter(ex => ex.sets.length);
+
+  if (!cleanExercises.length){ alert('Log at least one complete set (reps + weight) before saving.'); return; }
+  if (!firebaseReady || !currentPlayer){ alert('Firebase is not configured yet — see README.md.'); return; }
+
+  const btn = document.getElementById('finishWorkoutBtn');
+  btn.disabled = true; btn.textContent = 'Saving...';
+
+  try{
+    const dateStr = ymd(new Date());
+    let totalVolume = 0, totalSets = 0;
+    cleanExercises.forEach(ex => ex.sets.forEach(s => { totalVolume += s.reps*s.weight; totalSets++; }));
+
+    await db.collection('workoutSessions').add({
+      player: currentPlayer, name, date: dateStr,
+      exercises: cleanExercises, totalVolume, totalSets,
+      createdAt: firebase.firestore.FieldValue.serverTimestamp()
+    });
+
+    const tmplId = `${currentPlayer}_${slug(name)}`;
+    await db.collection('workoutTemplates').doc(tmplId).set({
+      name, creator: currentPlayer,
+      exercises: cleanExercises.map(ex => ({ name: ex.name, muscleGroup: ex.muscleGroup })),
+      updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+    }, { merge:true });
+
+    for (const ex of cleanExercises){
+      const key = `${currentPlayer}__${slug(ex.name)}`;
+      const ref = db.collection('exerciseHistory').doc(key);
+      const doc = await ref.get();
+      const prevHistory = (doc.exists && doc.data().history) ? doc.data().history : [];
+      const newHistory = [{ date: dateStr, sets: ex.sets }, ...prevHistory].slice(0,5);
+      await ref.set({ player: currentPlayer, exercise: ex.name, history: newHistory });
+      exerciseHistoryCache[key] = { player: currentPlayer, exercise: ex.name, history: newHistory };
+    }
+
+    renderSummary({ name, date: dateStr, exercises: cleanExercises, totalVolume, totalSets });
+    activeWorkout = null;
+    document.getElementById('activeWorkoutArea').style.display = 'none';
+  } catch(e){
+    console.error(e);
+    alert('Something went wrong saving the workout — try again.');
+  }
+  btn.disabled = false; btn.textContent = 'Finish & save workout';
+});
+
+function renderSummary(session){
+  const card = document.getElementById('summaryCard');
+  const body = document.getElementById('summaryBody');
+  card.style.display = 'block';
+  body.innerHTML = `
+    <div class="stat-grid">
+      <div class="stat-box"><div class="v">${session.exercises.length}</div><div class="k">Exercises</div></div>
+      <div class="stat-box"><div class="v">${session.totalSets}</div><div class="k">Total sets</div></div>
+      <div class="stat-box"><div class="v">${session.totalVolume.toLocaleString()}</div><div class="k">Lbs lifted</div></div>
+      <div class="stat-box"><div class="v">${session.date}</div><div class="k">Date</div></div>
+    </div>
+    <div class="divider"></div>
+    ${session.exercises.map(ex => {
+      const vol = ex.sets.reduce((a,s)=>a+s.reps*s.weight,0);
+      return `<div style="margin-bottom:10px;">
+        <div style="font-weight:600;">${ex.name} <span class="mono" style="color:var(--brass); font-size:11px;">${vol.toLocaleString()} lbs</span></div>
+        <div class="check-desc">${ex.sets.map(s=>`${s.reps}×${s.weight}lb (${s.effort})`).join(' · ')}</div>
+      </div>`;
+    }).join('')}
+    <div class="banner ok">Saved as "${session.name}" — ${otherPlayer(currentPlayer)} can now use this as a template too.</div>
+  `;
+  card.scrollIntoView({behavior:'smooth', block:'start'});
+}
+
+/* ---------- templates & history lists ---------- */
+function renderTemplates(){
+  const el = document.getElementById('templatesList');
+  if (!templatesCache.length){ el.innerHTML = '<div class="empty-state">No saved workouts yet. Build one below to create your first template.</div>'; return; }
+  el.innerHTML = templatesCache.map(t => `
+    <div class="tmpl-card">
+      <div class="t-name">${t.name}</div>
+      <div class="t-meta">by ${t.creator} · ${t.exercises.length} exercises · ${[...new Set(t.exercises.map(e=>e.muscleGroup))].join(', ')}</div>
+      <div class="t-exlist">${t.exercises.map(e=>e.name).join(', ')}</div>
+      <button class="btn small secondary" data-use-tmpl="${t.id}" style="margin-top:10px;">Use this workout</button>
+    </div>
+  `).join('');
+  el.querySelectorAll('[data-use-tmpl]').forEach(b => b.addEventListener('click', () => {
+    const t = templatesCache.find(x => x.id === b.dataset.useTmpl);
+    if (t) useTemplate(t);
+  }));
+}
+function renderSessionHistory(){
+  const el = document.getElementById('sessionHistoryList');
+  if (!sessionsCache.length){ el.innerHTML = '<div class="empty-state">No workouts logged yet.</div>'; return; }
+  el.innerHTML = sessionsCache.slice(0,15).map(s => `
+    <div class="sess-row">
+      <div class="s-name">${s.name} <span style="color:var(--muted); font-weight:400; font-size:12px;">— ${s.player}</span></div>
+      <div class="s-meta">${s.date} · ${s.exercises.length} exercises · ${s.totalSets} sets · ${s.totalVolume.toLocaleString()} lbs total</div>
+    </div>
   `).join('');
 }
 
@@ -892,9 +1152,17 @@ function attachListeners(){
     renderLeaderboard(window.__lastLogs || [], weighIns);
     renderWeighHistory(weighIns);
   });
-  db.collection('checkinPhotos').orderBy('createdAt','desc').onSnapshot(snap => {
-    galleryCache = []; snap.forEach(doc => galleryCache.push(doc.data()));
-    renderGalleryCache();
+  db.collection('customExercises').onSnapshot(snap => {
+    libraryCustom = []; snap.forEach(doc => libraryCustom.push({ id: doc.id, ...doc.data() }));
+  });
+  db.collection('workoutTemplates').onSnapshot(snap => {
+    templatesCache = []; snap.forEach(doc => templatesCache.push({ id: doc.id, ...doc.data() }));
+    templatesCache.sort((a,b) => (a.name||'').localeCompare(b.name||''));
+    renderTemplates();
+  });
+  db.collection('workoutSessions').orderBy('createdAt','desc').limit(30).onSnapshot(snap => {
+    sessionsCache = []; snap.forEach(doc => sessionsCache.push({ id: doc.id, ...doc.data() }));
+    renderSessionHistory();
   });
 }
 
@@ -904,11 +1172,13 @@ function attachListeners(){
 function boot(){
   renderStamp();
   renderDayNav();
+  populateCustomGroupSelect();
+  renderTemplates();
+  renderSessionHistory();
   if (firebaseReady){
     loadStartWeights();
     attachListeners();
   } else {
-    document.querySelectorAll('main').forEach(() => {});
     const warn = document.createElement('div');
     warn.className = 'banner warn';
     warn.style.margin = '8px 16px';
